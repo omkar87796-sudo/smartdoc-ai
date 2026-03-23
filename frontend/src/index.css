@@ -1,0 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+:root{--bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a24;--bg4:#22222f;--border:#2a2a3a;--border2:#363648;--text:#e8e8f0;--text2:#9090a8;--text3:#5a5a72;--purple:#7c6df0;--purple2:#9d8ff7;--green:#3ecf8e;--amber:#f5a623;--red:#f04040;--blue:#4a9eff;--teal:#2dd4bf;--font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;--r:10px;--r2:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+input,textarea,select,button{font-family:var(--font)}

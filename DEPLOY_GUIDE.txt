@@ -1,0 +1,195 @@
+# SmartDoc AI — Complete Deploy Guide
+# Read this fully before doing anything
+
+===========================================================
+  WHAT WAS FIXED IN THIS VERSION
+===========================================================
+
+PROBLEM: Last zip had files inside an extra folder called
+"smartdoc-final/" which confused Render and Vercel.
+
+FIX: This zip has a FLAT structure:
+  smartdoc-deploy/
+  ├── backend/        ← Render points to THIS
+  │   ├── main.py
+  │   ├── requirements.txt
+  │   ├── render.yaml
+  │   └── routers/
+  ├── frontend/       ← Vercel points to THIS
+  │   ├── src/
+  │   ├── package.json
+  │   └── vercel.json
+  ├── START.bat       ← Double click to run locally
+  └── DEPLOY_GUIDE.txt
+
+===========================================================
+  HOW TO RUN LOCALLY (Test before deploying)
+===========================================================
+
+PowerShell Window 1 - Backend:
+  cd C:\Users\Admin\Downloads\smartdoc-deploy\backend
+  pip install -r requirements.txt
+  python -m uvicorn main:app --reload --port 8000
+
+PowerShell Window 2 - Frontend:
+  cd C:\Users\Admin\Downloads\smartdoc-deploy\frontend
+  npm install
+  npm run dev
+
+Open browser: http://localhost:5173
+API docs:     http://localhost:8000/docs
+
+===========================================================
+  STEP 1 — DELETE OLD GITHUB REPO & CREATE NEW ONE
+===========================================================
+
+1. Go to https://github.com/omkar87796-sudo/smartdoc-ai
+2. Click Settings (top right of repo)
+3. Scroll all the way down
+4. Click "Delete this repository"
+5. Type the repo name to confirm and delete
+
+6. Now create a new repo:
+   → Go to github.com
+   → Click the "+" button → "New repository"
+   → Name: smartdoc-ai
+   → Keep it Public
+   → Do NOT tick "Add README" or anything
+   → Click "Create repository"
+
+===========================================================
+  STEP 2 — PUSH CODE TO GITHUB
+===========================================================
+
+Open PowerShell and run these commands ONE BY ONE:
+
+  cd C:\Users\Admin\Downloads\smartdoc-deploy
+
+  git init
+
+  git add .
+
+  git commit -m "SmartDoc AI - full stack"
+
+  git branch -M main
+
+  git remote add origin https://github.com/omkar87796-sudo/smartdoc-ai.git
+
+  git push -u origin main
+
+After push, go to github.com/omkar87796-sudo/smartdoc-ai
+You should see: backend/ and frontend/ folders at the TOP LEVEL.
+If you see them — you are ready to deploy!
+
+===========================================================
+  STEP 3 — DEPLOY BACKEND ON RENDER (Free)
+===========================================================
+
+1. Go to https://render.com
+2. Sign in with GitHub
+3. Click "New +" → "Web Service"
+4. Connect your "smartdoc-ai" repo
+5. Fill in settings EXACTLY like this:
+
+   Name:          smartdoc-backend
+   Region:        Any
+   Branch:        main
+   Root Directory: backend          ← TYPE EXACTLY THIS
+   Runtime:       Python 3
+   Build Command: pip install -r requirements.txt
+   Start Command: python -m uvicorn main:app --host 0.0.0.0 --port 10000
+
+6. Scroll down → Select "Free" plan
+7. Click "Create Web Service"
+8. Wait 3-5 minutes for deployment
+
+9. After deploy you get a URL like:
+   https://smartdoc-backend.onrender.com
+
+   COPY THIS URL — you need it in Step 4!
+
+   Test it: open https://smartdoc-backend.onrender.com/docs
+   You should see the FastAPI docs page ✅
+
+===========================================================
+  STEP 4 — UPDATE FRONTEND WITH BACKEND URL
+===========================================================
+
+Open this file in Notepad:
+  C:\Users\Admin\Downloads\smartdoc-deploy\frontend\.env.example
+
+Change the URL to your Render URL:
+  VITE_API_URL=https://smartdoc-backend.onrender.com/api
+
+Save it as a NEW file called ".env" (not .env.example)
+Full path: C:\Users\Admin\Downloads\smartdoc-deploy\frontend\.env
+
+Then push to GitHub again:
+  cd C:\Users\Admin\Downloads\smartdoc-deploy
+  git add .
+  git commit -m "add backend url"
+  git push
+
+===========================================================
+  STEP 5 — DEPLOY FRONTEND ON VERCEL (Free)
+===========================================================
+
+1. Go to https://vercel.com
+2. Sign up / Sign in with GitHub
+3. Click "Add New Project"
+4. Find "smartdoc-ai" → click "Import"
+5. Fill in settings EXACTLY like this:
+
+   Root Directory: frontend         ← CLICK EDIT and type this
+
+6. Scroll to "Environment Variables" section → click "Add"
+   Key:   VITE_API_URL
+   Value: https://smartdoc-backend.onrender.com/api
+          (use YOUR actual Render URL)
+
+7. Click "Deploy"
+8. Wait 1-2 minutes
+
+9. You get a free URL like:
+   https://smartdoc-ai.vercel.app  ✅
+
+===========================================================
+  YOUR APP IS LIVE!
+===========================================================
+
+Frontend:  https://smartdoc-ai.vercel.app
+Backend:   https://smartdoc-backend.onrender.com
+API Docs:  https://smartdoc-backend.onrender.com/docs
+
+Share the frontend URL on LinkedIn and your resume!
+
+===========================================================
+  IMPORTANT NOTES
+===========================================================
+
+- Render free tier SLEEPS after 15 min of no traffic.
+  First request after sleep takes ~30 seconds to wake up.
+  This is normal on the free plan.
+
+- Every time you push to GitHub, Vercel auto-redeploys
+  the frontend in ~1 minute.
+
+- Backend also auto-redeploys on Render when you push.
+
+===========================================================
+  IF SOMETHING GOES WRONG
+===========================================================
+
+Render says "No such file or directory":
+  → Check Root Directory is set to exactly: backend
+
+Vercel shows blank page:
+  → Check Root Directory is set to exactly: frontend
+  → Check VITE_API_URL environment variable is set
+
+Backend shows CORS error in browser:
+  → Already fixed in code, allow_origins=["*"]
+
+Frontend cannot connect to backend:
+  → Make sure VITE_API_URL has /api at the end
+  → Example: https://your-name.onrender.com/api
